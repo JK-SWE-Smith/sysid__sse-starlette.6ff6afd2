@@ -42,7 +42,7 @@ class ServerSentEvent:
         if self.event is not None:
             # Clean newlines in the event name
             buffer.write(
-                "event: " + self._LINE_SEP_EXPR.sub("", self.event) + self._sep
+                "event: " + self._sep
             )
 
         if self.data is not None:
@@ -91,6 +91,5 @@ def ensure_bytes(data: Union[bytes, dict, ServerSentEvent, Any], sep: str) -> by
     if isinstance(data, ServerSentEvent):
         return data.encode()
     if isinstance(data, dict):
-        data["sep"] = sep
         return ServerSentEvent(**data).encode()
     return ServerSentEvent(str(data), sep=sep).encode()
