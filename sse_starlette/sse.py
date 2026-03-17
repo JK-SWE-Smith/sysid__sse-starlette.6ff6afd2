@@ -251,8 +251,6 @@ class EventSourceResponse(Response):
 
         # Build SSE-specific headers.
         _headers = MutableHeaders()
-        if headers is not None:  # pragma: no cover
-            _headers.update(headers)
 
         # "The no-store response directive indicates that any caches of any kind (private or shared)
         # should not store this response."
