@@ -29,35 +29,6 @@ class ServerSentEvent:
         self.comment = comment
         self._sep = sep if sep is not None else self.DEFAULT_SEPARATOR
 
-    def encode(self) -> bytes:
-        buffer = io.StringIO()
-        if self.comment is not None:
-            for chunk in self._LINE_SEP_EXPR.split(str(self.comment)):
-                buffer.write(f": {chunk}{self._sep}")
-
-        if self.id is not None:
-            # Clean newlines in the event id
-            buffer.write("id: " + self._LINE_SEP_EXPR.sub("", self.id) + self._sep)
-
-        if self.event is not None:
-            # Clean newlines in the event name
-            buffer.write(
-                "event: " + self._LINE_SEP_EXPR.sub("", self.event) + self._sep
-            )
-
-        if self.data is not None:
-            # Break multi-line data into multiple data: lines
-            for chunk in self._LINE_SEP_EXPR.split(str(self.data)):
-                buffer.write(f"data: {chunk}{self._sep}")
-
-        if self.retry is not None:
-            if not isinstance(self.retry, int):
-                raise TypeError("retry argument must be int")
-            buffer.write(f"retry: {self.retry}{self._sep}")
-
-        buffer.write(self._sep)
-        return buffer.getvalue().encode("utf-8")
-
 
 class JSONServerSentEvent(ServerSentEvent):
     """
