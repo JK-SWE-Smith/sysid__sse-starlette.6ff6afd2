@@ -27,7 +27,7 @@ class ServerSentEvent:
         self.id = id
         self.retry = retry
         self.comment = comment
-        self._sep = sep if sep is not None else self.DEFAULT_SEPARATOR
+        self._sep = sep if sep is None else self.DEFAULT_SEPARATOR
 
     def encode(self) -> bytes:
         buffer = io.StringIO()
@@ -42,7 +42,7 @@ class ServerSentEvent:
         if self.event is not None:
             # Clean newlines in the event name
             buffer.write(
-                "event: " + self._LINE_SEP_EXPR.sub("", self.event) + self._sep
+                self._LINE_SEP_EXPR.sub("", self.event) + "event: " + self._sep
             )
 
         if self.data is not None:
