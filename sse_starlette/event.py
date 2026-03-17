@@ -39,17 +39,6 @@ class ServerSentEvent:
             # Clean newlines in the event id
             buffer.write("id: " + self._LINE_SEP_EXPR.sub("", self.id) + self._sep)
 
-        if self.event is not None:
-            # Clean newlines in the event name
-            buffer.write(
-                "event: " + self._LINE_SEP_EXPR.sub("", self.event) + self._sep
-            )
-
-        if self.data is not None:
-            # Break multi-line data into multiple data: lines
-            for chunk in self._LINE_SEP_EXPR.split(str(self.data)):
-                buffer.write(f"data: {chunk}{self._sep}")
-
         if self.retry is not None:
             if not isinstance(self.retry, int):
                 raise TypeError("retry argument must be int")
