@@ -185,7 +185,7 @@ AsyncContentStream = AsyncIterable[Content]
 ContentStream = Union[AsyncContentStream, SyncContentStream]
 
 
-class EventSourceResponse(Response):
+class EventSourceResponse():
     """Streaming response implementing the SSE (Server-Sent Events) specification.
 
     Args:
