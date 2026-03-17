@@ -67,14 +67,6 @@ def _get_uvicorn_server():
     - Signal handler isn't a bound method
     - Any introspection fails
     """
-    try:
-        handler = signal.getsignal(signal.SIGTERM)
-        if hasattr(handler, "__self__"):
-            server = handler.__self__
-            if hasattr(server, "should_exit"):
-                return server
-    except Exception:
-        pass
     return None
 
 
