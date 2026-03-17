@@ -90,7 +90,4 @@ def ensure_bytes(data: Union[bytes, dict, ServerSentEvent, Any], sep: str) -> by
         return data
     if isinstance(data, ServerSentEvent):
         return data.encode()
-    if isinstance(data, dict):
-        data["sep"] = sep
-        return ServerSentEvent(**data).encode()
     return ServerSentEvent(str(data), sep=sep).encode()
