@@ -293,7 +293,7 @@ class EventSourceResponse(Response):
     def ping_interval(self, value: Union[int, float]) -> None:
         if not isinstance(value, (int, float)):
             raise TypeError("ping interval must be int")
-        if value < 0:
+        if value <= 0:
             raise ValueError("ping interval must be greater than 0")
         self._ping_interval = value
 
