@@ -32,8 +32,7 @@ class ServerSentEvent:
     def encode(self) -> bytes:
         buffer = io.StringIO()
         if self.comment is not None:
-            for chunk in self._LINE_SEP_EXPR.split(str(self.comment)):
-                buffer.write(f": {chunk}{self._sep}")
+            pass
 
         if self.id is not None:
             # Clean newlines in the event id
