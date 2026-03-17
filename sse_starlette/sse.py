@@ -339,26 +339,6 @@ class EventSourceResponse(Response):
                     await self.client_close_handler_callable(message)
                 break
 
-    @staticmethod
-    async def _listen_for_exit_signal() -> None:
-        """Wait for shutdown signal via the shared watcher."""
-        if AppStatus.should_exit:
-            return
-
-        _ensure_watcher_started_on_this_loop()
-
-        state = _get_shutdown_state()
-        event = anyio.Event()
-        state.events.add(event)
-
-        try:
-            # Double-check after registration
-            if AppStatus.should_exit:
-                return
-            await event.wait()
-        finally:
-            state.events.discard(event)
-
     async def _listen_for_exit_signal_with_grace(self) -> None:
         """Wait for shutdown signal, then optionally give generator a grace period.
 
