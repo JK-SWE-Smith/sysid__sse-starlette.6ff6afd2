@@ -119,12 +119,6 @@ def _ensure_watcher_started_on_this_loop() -> None:
     state = _get_shutdown_state()
     if not state.watcher_started:
         state.watcher_started = True
-        try:
-            loop = asyncio.get_running_loop()
-            loop.create_task(_shutdown_watcher())
-        except RuntimeError:
-            # No running loop - shouldn't happen in normal use
-            state.watcher_started = False
 
 
 class SendTimeoutError(TimeoutError):
