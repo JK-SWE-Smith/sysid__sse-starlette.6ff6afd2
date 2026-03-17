@@ -286,7 +286,9 @@ class EventSourceResponse(Response):
         self._send_lock = anyio.Lock()
 
     @property
+    @property
     def ping_interval(self) -> Union[int, float]:
+        """TODO: Implement this function"""
         return self._ping_interval
 
     @ping_interval.setter
