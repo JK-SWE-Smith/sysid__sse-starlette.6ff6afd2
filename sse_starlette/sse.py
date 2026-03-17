@@ -295,7 +295,6 @@ class EventSourceResponse(Response):
             raise TypeError("ping interval must be int")
         if value < 0:
             raise ValueError("ping interval must be greater than 0")
-        self._ping_interval = value
 
     def enable_compression(self, force: bool = False) -> None:
         raise NotImplementedError("Compression is not supported for SSE streams.")
