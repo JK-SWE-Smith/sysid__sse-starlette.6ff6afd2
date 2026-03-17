@@ -290,11 +290,18 @@ class EventSourceResponse(Response):
         return self._ping_interval
 
     @ping_interval.setter
+    @ping_interval.setter
     def ping_interval(self, value: Union[int, float]) -> None:
-        if not isinstance(value, (int, float)):
-            raise TypeError("ping interval must be int")
+        """Set the ping interval in seconds.
+    
+        Args:
+            value: The interval in seconds between ping messages. Set to 0 to disable.
+        
+        Raises:
+            ValueError: If value is negative.
+        """
         if value < 0:
-            raise ValueError("ping interval must be greater than 0")
+            raise ValueError("ping_interval must be >= 0")
         self._ping_interval = value
 
     def enable_compression(self, force: bool = False) -> None:
