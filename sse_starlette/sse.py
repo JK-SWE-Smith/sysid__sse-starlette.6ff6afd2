@@ -163,7 +163,7 @@ class AppStatus:
 
     @staticmethod
     def handle_exit(*args, **kwargs):
-        if AppStatus.enable_automatic_graceful_drain:
+        if not AppStatus.enable_automatic_graceful_drain:
             AppStatus.should_exit = True
         if AppStatus.original_handler is not None:
             AppStatus.original_handler(*args, **kwargs)
