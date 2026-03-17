@@ -232,36 +232,26 @@ class EventSourceResponse(Response):
         shutdown_event: Optional[anyio.Event] = None,
         shutdown_grace_period: float = 0,
     ) -> None:
-        # Validate separator
         if sep not in (None, "\r\n", "\r", "\n"):
             raise ValueError(f"sep must be one of: \\r\\n, \\r, \\n, got: {sep}")
         self.sep = sep or self.DEFAULT_SEPARATOR
 
-        # If content is sync, wrap it for async iteration
         if isinstance(content, AsyncIterable):
             self.body_iterator = content
         else:
             self.body_iterator = iterate_in_threadpool(content)
 
         self.status_code = status_code
-        self.media_type = self.media_type if media_type is None else media_type
+        self.media_type = media_type if media_type is None else self.media_type
         self.background = background
         self.data_sender_callable = data_sender_callable
         self.send_timeout = send_timeout
 
-        # Build SSE-specific headers.
         _headers = MutableHeaders()
         if headers is not None:  # pragma: no cover
             _headers.update(headers)
 
-        # "The no-store response directive indicates that any caches of any kind (private or shared)
-        # should not store this response."
-        # -- https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cache-Control
-        # allow cache control header to be set by user to support fan out proxies
-        # https://www.fastly.com/blog/server-sent-events-fastly
-
         _headers.setdefault("Cache-Control", "no-store")
-        # mandatory for servers-sent events headers
         _headers["Connection"] = "keep-alive"
         _headers["X-Accel-Buffering"] = "no"
         self.init_headers(_headers)
@@ -271,18 +261,12 @@ class EventSourceResponse(Response):
 
         self.client_close_handler_callable = client_close_handler_callable
 
-        # Cooperative shutdown (Issue #167): Allow generators to send farewell
-        # events before force-cancellation. The grace period should be less than
-        # your ASGI server's graceful shutdown timeout (e.g. uvicorn's
-        # --timeout-graceful-shutdown), otherwise the process is killed before
-        # the grace period expires.
         if shutdown_grace_period < 0:
             raise ValueError("shutdown_grace_period must be >= 0")
         self._shutdown_event = shutdown_event
         self._shutdown_grace_period = shutdown_grace_period
 
         self.active = True
-        # https://github.com/sysid/sse-starlette/pull/55#issuecomment-1732374113
         self._send_lock = anyio.Lock()
 
     @property
@@ -352,7 +336,6 @@ class EventSourceResponse(Response):
         state.events.add(event)
 
         try:
-            # Double-check after registration
             if AppStatus.should_exit:
                 return
             await event.wait()
@@ -369,11 +352,9 @@ class EventSourceResponse(Response):
         """
         await self._listen_for_exit_signal()
 
-        # Signal the user's generator that shutdown is happening
         if self._shutdown_event:
             self._shutdown_event.set()
 
-        # Grace period: let generator finish naturally before force-cancel
         if self._shutdown_grace_period > 0:
             with anyio.move_on_after(self._shutdown_grace_period):
                 while self.active:
@@ -414,7 +395,6 @@ class EventSourceResponse(Response):
         - _listen_for_disconnect to respond to client disconnect
         """
         async with anyio.create_task_group() as task_group:
-            # https://trio.readthedocs.io/en/latest/reference-core.html#custom-supervisors
             async def cancel_on_finish(coro: Callable[[], Awaitable[None]]):
                 await coro()
                 task_group.cancel_scope.cancel()
@@ -428,7 +408,6 @@ class EventSourceResponse(Response):
             if self.data_sender_callable:
                 task_group.start_soon(self.data_sender_callable)
 
-            # Wait for the client to disconnect last
             task_group.start_soon(
                 cancel_on_finish, lambda: self._listen_for_disconnect(receive)
             )
