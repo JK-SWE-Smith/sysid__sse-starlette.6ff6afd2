@@ -68,14 +68,27 @@ def _get_uvicorn_server():
     - Any introspection fails
     """
     try:
+        from uvicorn.main import Server
+    except ImportError:
+        return None
+
+    try:
         handler = signal.getsignal(signal.SIGTERM)
-        if hasattr(handler, "__self__"):
-            server = handler.__self__
-            if hasattr(server, "should_exit"):
-                return server
-    except Exception:
-        pass
-    return None
+    except (ValueError, OSError):
+        return None
+
+    # Check if it's a bound method (has __self__ attribute)
+    if not hasattr(handler, "__self__"):
+        return None
+
+    # Get the server instance from the bound method
+    server = handler.__self__
+
+    # Verify it's actually a uvicorn Server instance
+    if not isinstance(server, Server):
+        return None
+
+    return server
 
 
 async def _shutdown_watcher() -> None:
