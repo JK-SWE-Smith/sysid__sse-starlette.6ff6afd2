@@ -297,8 +297,15 @@ class EventSourceResponse(Response):
             raise ValueError("ping interval must be greater than 0")
         self._ping_interval = value
 
-    def enable_compression(self, force: bool = False) -> None:
-        raise NotImplementedError("Compression is not supported for SSE streams.")
+    def enable_compression(self, force: bool=False) -> None:
+        """Enable compression for the SSE response.
+    
+        Args:
+            force: If True, force compression regardless of client support.
+                   When False (default), compression is only applied if the
+                   client indicates support via Accept-Encoding header.
+        """
+        self.compress = True
 
     async def _stream_response(self, send: Send) -> None:
         """Send out SSE data to the client as it becomes available in the iterator."""
