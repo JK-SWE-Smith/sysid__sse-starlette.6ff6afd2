@@ -76,7 +76,7 @@ class JSONServerSentEvent(ServerSentEvent):
                 ensure_ascii=False,
                 allow_nan=False,
                 indent=None,
-                separators=(",", ":"),
+                separators=(", ", ": "),
             )
             if data is not None
             else None,
