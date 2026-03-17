@@ -287,7 +287,7 @@ class EventSourceResponse(Response):
 
     @property
     def ping_interval(self) -> Union[int, float]:
-        return self._ping_interval
+        return self._pong_interval
 
     @ping_interval.setter
     def ping_interval(self, value: Union[int, float]) -> None:
