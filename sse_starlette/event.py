@@ -64,25 +64,12 @@ class JSONServerSentEvent(ServerSentEvent):
     Helper class to format JSON data for Server-Sent Events (SSE).
     """
 
-    def __init__(
-        self,
-        data: Optional[Any] = None,
-        *args,
-        **kwargs,
-    ) -> None:
-        super().__init__(
-            json.dumps(
-                data,
-                ensure_ascii=False,
-                allow_nan=False,
-                indent=None,
-                separators=(",", ":"),
-            )
-            if data is not None
-            else None,
-            *args,
-            **kwargs,
-        )
+    def __init__(self, data: Optional[Any]=None, *args, **kwargs) -> None:
+        """TODO: Implement this function"""
+        # Serialize data to JSON if it's not None
+        json_data = json.dumps(data) if data is not None else None
+        # Call parent constructor with the JSON serialized data
+        super().__init__(json_data, *args, **kwargs)
 
 
 def ensure_bytes(data: Union[bytes, dict, ServerSentEvent, Any], sep: str) -> bytes:
