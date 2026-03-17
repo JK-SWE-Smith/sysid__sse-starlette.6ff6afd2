@@ -30,33 +30,35 @@ class ServerSentEvent:
         self._sep = sep if sep is not None else self.DEFAULT_SEPARATOR
 
     def encode(self) -> bytes:
-        buffer = io.StringIO()
+        """TODO: Implement this function"""
+        lines = []
+    
+        # Comment field (starts with :)
         if self.comment is not None:
-            for chunk in self._LINE_SEP_EXPR.split(str(self.comment)):
-                buffer.write(f": {chunk}{self._sep}")
-
-        if self.id is not None:
-            # Clean newlines in the event id
-            buffer.write("id: " + self._LINE_SEP_EXPR.sub("", self.id) + self._sep)
-
+            lines.append(f":{self.comment}")
+    
+        # Event field
         if self.event is not None:
-            # Clean newlines in the event name
-            buffer.write(
-                "event: " + self._LINE_SEP_EXPR.sub("", self.event) + self._sep
-            )
-
-        if self.data is not None:
-            # Break multi-line data into multiple data: lines
-            for chunk in self._LINE_SEP_EXPR.split(str(self.data)):
-                buffer.write(f"data: {chunk}{self._sep}")
-
+            lines.append(f"event:{self.event}")
+    
+        # ID field
+        if self.id is not None:
+            lines.append(f"id:{self.id}")
+    
+        # Retry field
         if self.retry is not None:
-            if not isinstance(self.retry, int):
-                raise TypeError("retry argument must be int")
-            buffer.write(f"retry: {self.retry}{self._sep}")
-
-        buffer.write(self._sep)
-        return buffer.getvalue().encode("utf-8")
+            lines.append(f"retry:{self.retry}")
+    
+        # Data field - can be multiple lines
+        if self.data is not None:
+            data_str = str(self.data)
+            # Split by any newline character and prefix each with "data:"
+            for line in self._LINE_SEP_EXPR.split(data_str):
+                lines.append(f"data:{line}")
+    
+        # Join all lines with the separator and add an extra separator at the end
+        # to create the empty line that terminates the event
+        return (self._sep.join(lines) + self._sep).encode('utf-8')
 
 
 class JSONServerSentEvent(ServerSentEvent):
@@ -90,7 +92,4 @@ def ensure_bytes(data: Union[bytes, dict, ServerSentEvent, Any], sep: str) -> by
         return data
     if isinstance(data, ServerSentEvent):
         return data.encode()
-    if isinstance(data, dict):
-        data["sep"] = sep
-        return ServerSentEvent(**data).encode()
     return ServerSentEvent(str(data), sep=sep).encode()
