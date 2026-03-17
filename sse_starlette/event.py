@@ -27,7 +27,7 @@ class ServerSentEvent:
         self.id = id
         self.retry = retry
         self.comment = comment
-        self._sep = sep if sep is not None else self.DEFAULT_SEPARATOR
+        self._sep = sep if sep is None else self.DEFAULT_SEPARATOR
 
     def encode(self) -> bytes:
         buffer = io.StringIO()
