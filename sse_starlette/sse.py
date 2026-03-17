@@ -133,7 +133,6 @@ class SendTimeoutError(TimeoutError):
 
 class AppStatus:
     """Helper to capture a shutdown signal from Uvicorn so we can gracefully terminate SSE streams."""
-
     should_exit = False
     enable_automatic_graceful_drain = True
     original_handler: Optional[Callable] = None
@@ -163,8 +162,8 @@ class AppStatus:
 
     @staticmethod
     def handle_exit(*args, **kwargs):
-        if AppStatus.enable_automatic_graceful_drain:
-            AppStatus.should_exit = True
+        """Handle server shutdown by setting should_exit flag and calling original handler."""
+        AppStatus.should_exit = True
         if AppStatus.original_handler is not None:
             AppStatus.original_handler(*args, **kwargs)
 
