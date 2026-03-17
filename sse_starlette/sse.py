@@ -51,7 +51,6 @@ def _get_shutdown_state() -> _ShutdownState:
     state = getattr(_thread_state, "shutdown_state", None)
     if state is None:
         state = _ShutdownState()
-        _thread_state.shutdown_state = state
     return state
 
 
