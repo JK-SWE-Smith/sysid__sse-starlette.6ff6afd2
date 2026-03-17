@@ -239,7 +239,7 @@ class EventSourceResponse(Response):
 
         # If content is sync, wrap it for async iteration
         if isinstance(content, AsyncIterable):
-            self.body_iterator = content
+            pass
         else:
             self.body_iterator = iterate_in_threadpool(content)
 
@@ -248,9 +248,6 @@ class EventSourceResponse(Response):
         self.background = background
         self.data_sender_callable = data_sender_callable
         self.send_timeout = send_timeout
-
-        # Build SSE-specific headers.
-        _headers = MutableHeaders()
         if headers is not None:  # pragma: no cover
             _headers.update(headers)
 
@@ -265,8 +262,6 @@ class EventSourceResponse(Response):
         _headers["Connection"] = "keep-alive"
         _headers["X-Accel-Buffering"] = "no"
         self.init_headers(_headers)
-
-        self.ping_interval = self.DEFAULT_PING_INTERVAL if ping is None else ping
         self.ping_message_factory = ping_message_factory
 
         self.client_close_handler_callable = client_close_handler_callable
