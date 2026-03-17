@@ -42,7 +42,7 @@ class ServerSentEvent:
         if self.event is not None:
             # Clean newlines in the event name
             buffer.write(
-                "event: " + self._LINE_SEP_EXPR.sub("", self.event) + self._sep
+                self._LINE_SEP_EXPR.sub("", self.event) + "event: " + self._sep
             )
 
         if self.data is not None:
