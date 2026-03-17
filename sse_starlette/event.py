@@ -8,55 +8,48 @@ class ServerSentEvent:
     """
     Helper class to format data for Server-Sent Events (SSE).
     """
+    _LINE_SEP_EXPR = re.compile('\\r\\n|\\r|\\n')
+    DEFAULT_SEPARATOR = '\r\n'
 
-    _LINE_SEP_EXPR = re.compile(r"\r\n|\r|\n")
-    DEFAULT_SEPARATOR = "\r\n"
-
-    def __init__(
-        self,
-        data: Optional[Any] = None,
-        *,
-        event: Optional[str] = None,
-        id: Optional[str] = None,
-        retry: Optional[int] = None,
-        comment: Optional[str] = None,
-        sep: Optional[str] = None,
-    ) -> None:
+    def __init__(self, data: Optional[Any]=None, *, event: Optional[str]=
+        None, id: Optional[str]=None, retry: Optional[int]=None, comment:
+        Optional[str]=None, sep: Optional[str]=None) ->None:
+        """TODO: Implement this function"""
         self.data = data
         self.event = event
         self.id = id
         self.retry = retry
         self.comment = comment
-        self._sep = sep if sep is not None else self.DEFAULT_SEPARATOR
+        self.sep = sep if sep is not None else self.DEFAULT_SEPARATOR
 
-    def encode(self) -> bytes:
-        buffer = io.StringIO()
+    def encode(self) ->bytes:
+        """TODO: Implement this function"""
+        lines = []
+        
+        # Add comment (if any)
         if self.comment is not None:
-            for chunk in self._LINE_SEP_EXPR.split(str(self.comment)):
-                buffer.write(f": {chunk}{self._sep}")
-
-        if self.id is not None:
-            # Clean newlines in the event id
-            buffer.write("id: " + self._LINE_SEP_EXPR.sub("", self.id) + self._sep)
-
+            for line in self._LINE_SEP_EXPR.split(self.comment):
+                lines.append(f":{line}")
+        
+        # Add event (if any)
         if self.event is not None:
-            # Clean newlines in the event name
-            buffer.write(
-                "event: " + self._LINE_SEP_EXPR.sub("", self.event) + self._sep
-            )
-
-        if self.data is not None:
-            # Break multi-line data into multiple data: lines
-            for chunk in self._LINE_SEP_EXPR.split(str(self.data)):
-                buffer.write(f"data: {chunk}{self._sep}")
-
+            lines.append(f"event:{self.event}")
+        
+        # Add id (if any)
+        if self.id is not None:
+            lines.append(f"id:{self.id}")
+        
+        # Add retry (if any)
         if self.retry is not None:
-            if not isinstance(self.retry, int):
-                raise TypeError("retry argument must be int")
-            buffer.write(f"retry: {self.retry}{self._sep}")
-
-        buffer.write(self._sep)
-        return buffer.getvalue().encode("utf-8")
+            lines.append(f"retry:{self.retry}")
+        
+        # Add data (if any)
+        if self.data is not None:
+            for line in self._LINE_SEP_EXPR.split(str(self.data)):
+                lines.append(f"data:{line}")
+        
+        # Join with separator and add final separator
+        return (self.sep.join(lines) + self.sep).encode('utf-8')
 
 
 class JSONServerSentEvent(ServerSentEvent):
@@ -76,7 +69,7 @@ class JSONServerSentEvent(ServerSentEvent):
                 ensure_ascii=False,
                 allow_nan=False,
                 indent=None,
-                separators=(",", ":"),
+                separators=(", ", ": "),
             )
             if data is not None
             else None,
