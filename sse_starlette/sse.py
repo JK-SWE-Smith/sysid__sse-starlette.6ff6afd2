@@ -162,9 +162,10 @@ class AppStatus:
         AppStatus.enable_automatic_graceful_drain = True
 
     @staticmethod
+    @staticmethod
     def handle_exit(*args, **kwargs):
-        if AppStatus.enable_automatic_graceful_drain:
-            AppStatus.should_exit = True
+        """Handle server exit (SIGTERM) for graceful SSE stream termination."""
+        AppStatus.should_exit = True
         if AppStatus.original_handler is not None:
             AppStatus.original_handler(*args, **kwargs)
 
