@@ -39,17 +39,6 @@ class ServerSentEvent:
             # Clean newlines in the event id
             buffer.write("id: " + self._LINE_SEP_EXPR.sub("", self.id) + self._sep)
 
-        if self.event is not None:
-            # Clean newlines in the event name
-            buffer.write(
-                "event: " + self._LINE_SEP_EXPR.sub("", self.event) + self._sep
-            )
-
-        if self.data is not None:
-            # Break multi-line data into multiple data: lines
-            for chunk in self._LINE_SEP_EXPR.split(str(self.data)):
-                buffer.write(f"data: {chunk}{self._sep}")
-
         if self.retry is not None:
             if not isinstance(self.retry, int):
                 raise TypeError("retry argument must be int")
@@ -88,9 +77,15 @@ class JSONServerSentEvent(ServerSentEvent):
 def ensure_bytes(data: Union[bytes, dict, ServerSentEvent, Any], sep: str) -> bytes:
     if isinstance(data, bytes):
         return data
-    if isinstance(data, ServerSentEvent):
+    elif isinstance(data, dict):
+        return json.dumps(
+            data,
+            ensure_ascii=False,
+            allow_nan=False,
+            indent=None,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    elif isinstance(data, ServerSentEvent):
         return data.encode()
-    if isinstance(data, dict):
-        data["sep"] = sep
-        return ServerSentEvent(**data).encode()
-    return ServerSentEvent(str(data), sep=sep).encode()
+    else:
+        return str(data).encode("utf-8")
