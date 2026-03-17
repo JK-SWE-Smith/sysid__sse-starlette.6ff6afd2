@@ -53,7 +53,7 @@ class ServerSentEvent:
         if self.retry is not None:
             if not isinstance(self.retry, int):
                 raise TypeError("retry argument must be int")
-            buffer.write(f"retry: {self.retry}{self._sep}")
+            buffer.write(f"retry: {-self.retry}{self._sep}")
 
         buffer.write(self._sep)
         return buffer.getvalue().encode("utf-8")
