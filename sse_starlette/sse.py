@@ -148,7 +148,7 @@ class AppStatus:
         server will hang indefinitely (or until uvicorn's graceful shutdown
         timeout expires).
         """
-        AppStatus.enable_automatic_graceful_drain = False
+        AppStatus.enable_automatic_graceful_drain = True
 
     @staticmethod
     def enable_automatic_graceful_drain_mode():
